@@ -60,6 +60,10 @@
             padding: 0;
         }
 
+        html, body {
+            height: 100%;
+        }
+
         body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background-color: var(--bg);
@@ -68,24 +72,31 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            padding: 1.5rem 1rem 3rem 1rem;
+            padding: 1.5rem 1rem;
             transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 960px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
 
         .top-bar {
             width: 100%;
-            max-width: 850px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
 
         .brand {
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            font-size: 1.5rem;
+            font-size: 1.65rem;
             font-weight: 800;
             background: var(--header-gradient);
             -webkit-background-clip: text;
@@ -93,7 +104,7 @@
         }
 
         .brand-icon {
-            font-size: 1.75rem;
+            font-size: 1.85rem;
             -webkit-text-fill-color: initial;
         }
 
@@ -124,10 +135,9 @@
 
         .controls {
             width: 100%;
-            max-width: 850px;
             display: flex;
             gap: 1rem;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
             flex-wrap: wrap;
             justify-content: space-between;
             align-items: center;
@@ -174,15 +184,17 @@
 
         .flashcard-container {
             width: 100%;
-            max-width: 850px;
-            margin-bottom: 1.5rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 1.25rem;
         }
 
         .flashcard {
             background-color: var(--card-bg);
             border: 1px solid var(--card-border);
             border-radius: 1rem;
-            min-height: 440px;
+            flex: 1;
             padding: 2.25rem;
             display: flex;
             flex-direction: column;
@@ -200,7 +212,7 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
         }
 
         .badge {
@@ -213,11 +225,11 @@
         }
 
         .card-body {
-            font-size: 1.1rem;
+            font-size: 1.15rem;
             line-height: 1.7;
             overflow-y: auto;
-            max-height: 460px;
-            padding-right: 0.5rem;
+            flex: 1;
+            padding-right: 0.75rem;
         }
 
         /* Formatting card content cleanly across dark/light mode */
@@ -241,12 +253,15 @@
         .card-body img {
             display: block;
             max-width: 100%;
+            max-height: 55vh;
+            object-fit: contain;
+            width: auto;
             height: auto;
             border-radius: 0.5rem;
             margin: 1.25rem auto;
             border: 1px solid var(--card-border);
             background-color: var(--img-bg) !important;
-            padding: 8px;
+            padding: 10px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.1);
         }
 
@@ -286,7 +301,7 @@
         }
 
         .card-footer {
-            margin-top: 2rem;
+            margin-top: 1.75rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -384,78 +399,85 @@
         }
 
         footer {
-            margin-top: 1rem;
             color: var(--text-muted);
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             text-align: center;
+            padding-top: 0.5rem;
         }
 
         footer a {
             color: var(--accent);
             text-decoration: none;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
-    <div class="top-bar">
-        <div class="brand">
-            <span class="brand-icon">⚡</span>
-            <span>AnkiLite</span>
+    <div class="app-wrapper">
+        <div class="top-bar">
+            <div class="brand">
+                <span class="brand-icon">⚡</span>
+                <span>AnkiLite</span>
+            </div>
+            <div class="top-controls">
+                <button id="themeToggle" class="theme-toggle-btn">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeText">Light Mode</span>
+                </button>
+            </div>
         </div>
-        <div class="top-controls">
-            <button id="themeToggle" class="theme-toggle-btn">
-                <span id="themeIcon">☀️</span>
-                <span id="themeText">Light Mode</span>
+
+        <div class="controls">
+            <select id="deckSelect">
+                <option value="ALL">Loading Decks...</option>
+            </select>
+            <button id="shuffleBtn" class="btn-icon-text">
+                <span>🔀</span> Shuffle Deck
             </button>
         </div>
-    </div>
 
-    <div class="controls">
-        <select id="deckSelect">
-            <option value="ALL">Loading Decks...</option>
-        </select>
-        <button id="shuffleBtn" class="btn-icon-text">
-            <span>🔀</span> Shuffle Deck
-        </button>
-    </div>
-
-    <div class="flashcard-container">
-        <div class="flashcard">
-            <div class="card-header">
-                <span class="badge" id="deckBadge">System Design</span>
-                <span id="cardProgress">Card 1 / 10</span>
-            </div>
-
-            <div class="card-body">
-                <div id="questionText">Loading cards...</div>
-                <div id="answerSection" class="answer-section">
-                    <strong style="color: var(--accent) !important; display: block; margin-bottom: 0.75rem; font-size: 1.15rem;">ANSWER:</strong>
-                    <div id="answerText"></div>
+        <div class="flashcard-container">
+            <div class="flashcard">
+                <div class="card-header">
+                    <span class="badge" id="deckBadge">System Design</span>
+                    <span id="cardProgress">Card 1 / 10</span>
                 </div>
-            </div>
 
-            <div class="card-footer">
-                <div class="score-tracker" id="scoreText">Score: 0 / 0</div>
-                <div class="actions">
-                    <button id="toggleAnswerBtn" class="btn-primary">
-                        Show Answer <span class="kbd-hint">Space</span>
-                    </button>
-                    <div id="evaluationBtns" style="display: none; gap: 0.75rem;">
-                        <button id="wrongBtn" class="btn-incorrect">
-                            <span>⬅️</span> Again <span class="kbd-hint">←</span>
+                <div class="card-body">
+                    <div id="questionText">Loading cards...</div>
+                    <div id="answerSection" class="answer-section">
+                        <strong style="color: var(--accent) !important; display: block; margin-bottom: 0.75rem; font-size: 1.15rem;">ANSWER:</strong>
+                        <div id="answerText"></div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="score-tracker" id="scoreText">Score: 0 / 0</div>
+                    <div class="actions">
+                        <button id="toggleAnswerBtn" class="btn-primary">
+                            Show Answer <span class="kbd-hint">Space</span>
                         </button>
-                        <button id="rightBtn" class="btn-correct">
-                            Got it <span>➡️</span> <span class="kbd-hint">→</span>
-                        </button>
+                        <div id="evaluationBtns" style="display: none; gap: 0.75rem;">
+                            <button id="wrongBtn" class="btn-incorrect">
+                                <span>⬅️</span> Again <span class="kbd-hint">←</span>
+                            </button>
+                            <button id="rightBtn" class="btn-correct">
+                                Got it <span>➡️</span> <span class="kbd-hint">→</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
 
-    <footer>
-        AnkiLite &bull; Open Source Anki Web Reader &bull; MIT License
-    </footer>
+        <footer>
+            Made with ❤️ by <a href="https://mishalubich.com" target="_blank" rel="noopener">Misha Lubich</a> &bull; Open Source Anki Web Reader &bull; MIT License
+        </footer>
+    </div>
 
     <script>
         let decks = {};
