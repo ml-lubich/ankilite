@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AnkiLite - System Design & Coding Flashcards</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root[data-theme="dark"] {
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --card-border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --accent-glow: rgba(56, 189, 248, 0.15);
+            --header-gradient: linear-gradient(135deg, #38bdf8, #818cf8);
+            --success-bg: rgba(34, 197, 94, 0.15);
+            --success-color: #4ade80;
+            --success-border: rgba(34, 197, 94, 0.3);
+            --success-hover: #22c55e;
+            --danger-bg: rgba(239, 68, 68, 0.15);
+            --danger-color: #fca5a5;
+            --danger-border: rgba(239, 68, 68, 0.3);
+            --danger-hover: #ef4444;
+            --img-bg: #ffffff;
+            --kbd-bg: #334155;
+            --kbd-text: #f8fafc;
+        }
+
+        :root[data-theme="light"] {
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --card-border: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --accent: #0284c7;
+            --accent-hover: #0369a1;
+            --accent-glow: rgba(2, 132, 199, 0.1);
+            --header-gradient: linear-gradient(135deg, #0284c7, #4f46e5);
+            --success-bg: #dcfce7;
+            --success-color: #15803d;
+            --success-border: #86efac;
+            --success-hover: #16a34a;
+            --danger-bg: #fee2e2;
+            --danger-color: #b91c1c;
+            --danger-border: #fca5a5;
+            --danger-hover: #dc2626;
+            --img-bg: #ffffff;
+            --kbd-bg: #e2e8f0;
+            --kbd-text: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 1.5rem 1rem 3rem 1rem;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .top-bar {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: var(--header-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand-icon {
+            font-size: 1.75rem;
+            -webkit-text-fill-color: initial;
+        }
+
+        .top-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .theme-toggle-btn {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--accent);
+        }
+
+        .controls {
+            width: 100%;
+            max-width: 850px;
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        select {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            flex: 1;
+            min-width: 250px;
+            transition: border-color 0.2s ease;
+        }
+
+        select:focus, select:hover {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .btn-icon-text {
+            background-color: var(--card-bg);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-icon-text:hover {
+            border-color: var(--accent);
+            transform: translateY(-1px);
+        }
+
+        .flashcard-container {
+            width: 100%;
+            max-width: 850px;
+            margin-bottom: 1.5rem;
+        }
+
+        .flashcard {
+            background-color: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 1rem;
+            min-height: 440px;
+            padding: 2.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1.5rem;
+        }
+
+        .badge {
+            background: var(--accent-glow);
+            color: var(--accent);
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            border: 1px solid var(--accent);
+            font-size: 0.8rem;
+        }
+
+        .card-body {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            overflow-y: auto;
+            max-height: 460px;
+            padding-right: 0.5rem;
+        }
+
+        /* Formatting card content cleanly across dark/light mode */
+        .card-body p, .card-body div, .card-body li, .card-body span {
+            color: var(--text-main) !important;
+            background: transparent !important;
+        }
+
+        .card-body h1, .card-body h2, .card-body h3, .card-body h4 {
+            color: var(--accent) !important;
+            margin-top: 1.25rem;
+            margin-bottom: 0.75rem;
+            font-weight: 700;
+        }
+
+        .card-body a {
+            color: var(--accent) !important;
+            text-decoration: underline !important;
+        }
+
+        .card-body img {
+            display: block;
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+            margin: 1.25rem auto;
+            border: 1px solid var(--card-border);
+            background-color: var(--img-bg) !important;
+            padding: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .card-body ul, .card-body ol {
+            padding-left: 1.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .card-body li {
+            margin-bottom: 0.5rem;
+        }
+
+        .card-body code {
+            font-family: 'Fira Code', monospace;
+            background-color: var(--kbd-bg) !important;
+            color: var(--kbd-text) !important;
+            padding: 0.2rem 0.4rem;
+            border-radius: 0.25rem;
+            font-size: 0.95rem;
+        }
+
+        .answer-section {
+            margin-top: 1.75rem;
+            padding-top: 1.75rem;
+            border-top: 2px dashed var(--card-border);
+            display: none;
+        }
+
+        .answer-section.visible {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-footer {
+            margin-top: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .score-tracker {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent);
+            color: #ffffff;
+            border: none;
+            padding: 0.85rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        :root[data-theme="dark"] .btn-primary {
+            color: #0f172a;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-correct {
+            background: var(--success-bg);
+            color: var(--success-color);
+            border: 1px solid var(--success-border);
+            padding: 0.85rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+        
+        .btn-correct:hover {
+            background: var(--success-hover);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .btn-incorrect {
+            background: var(--danger-bg);
+            color: var(--danger-color);
+            border: 1px solid var(--danger-border);
+            padding: 0.85rem 1.5rem;
+            border-radius: 0.5rem;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-incorrect:hover {
+            background: var(--danger-hover);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+
+        .kbd-hint {
+            display: inline-block;
+            background-color: var(--kbd-bg);
+            color: var(--kbd-text);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 0.25rem;
+            margin-left: 0.35rem;
+            font-weight: 500;
+        }
+
+        footer {
+            margin-top: 1rem;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <div class="brand">
+            <span class="brand-icon">⚡</span>
+            <span>AnkiLite</span>
+        </div>
+        <div class="top-controls">
+            <button id="themeToggle" class="theme-toggle-btn">
+                <span id="themeIcon">☀️</span>
+                <span id="themeText">Light Mode</span>
+            </button>
+        </div>
+    </div>
+
+    <div class="controls">
+        <select id="deckSelect">
+            <option value="ALL">Loading Decks...</option>
+        </select>
+        <button id="shuffleBtn" class="btn-icon-text">
+            <span>🔀</span> Shuffle Deck
+        </button>
+    </div>
+
+    <div class="flashcard-container">
+        <div class="flashcard">
+            <div class="card-header">
+                <span class="badge" id="deckBadge">System Design</span>
+                <span id="cardProgress">Card 1 / 10</span>
+            </div>
+
+            <div class="card-body">
+                <div id="questionText">Loading cards...</div>
+                <div id="answerSection" class="answer-section">
+                    <strong style="color: var(--accent) !important; display: block; margin-bottom: 0.75rem; font-size: 1.15rem;">ANSWER:</strong>
+                    <div id="answerText"></div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <div class="score-tracker" id="scoreText">Score: 0 / 0</div>
+                <div class="actions">
+                    <button id="toggleAnswerBtn" class="btn-primary">
+                        Show Answer <span class="kbd-hint">Space</span>
+                    </button>
+                    <div id="evaluationBtns" style="display: none; gap: 0.75rem;">
+                        <button id="wrongBtn" class="btn-incorrect">
+                            <span>⬅️</span> Again <span class="kbd-hint">←</span>
+                        </button>
+                        <button id="rightBtn" class="btn-correct">
+                            Got it <span>➡️</span> <span class="kbd-hint">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        AnkiLite &bull; Open Source Anki Web Reader &bull; MIT License
+    </footer>
+
+    <script>
+        let decks = {};
+        let currentCards = [];
+        let currentIndex = 0;
+        let score = 0;
+        let totalReviewed = 0;
+
+        const deckSelect = document.getElementById('deckSelect');
+        const shuffleBtn = document.getElementById('shuffleBtn');
+        const questionText = document.getElementById('questionText');
+        const answerSection = document.getElementById('answerSection');
+        const answerText = document.getElementById('answerText');
+        const toggleAnswerBtn = document.getElementById('toggleAnswerBtn');
+        const evaluationBtns = document.getElementById('evaluationBtns');
+        const rightBtn = document.getElementById('rightBtn');
+        const wrongBtn = document.getElementById('wrongBtn');
+        const cardProgress = document.getElementById('cardProgress');
+        const deckBadge = document.getElementById('deckBadge');
+        const scoreText = document.getElementById('scoreText');
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeText = document.getElementById('themeText');
+
+        // Theme Toggle Logic
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('ankilite-theme', theme);
+            if (theme === 'light') {
+                themeIcon.textContent = '🌙';
+                themeText.textContent = 'Dark Mode';
+            } else {
+                themeIcon.textContent = '☀️';
+                themeText.textContent = 'Light Mode';
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            setTheme(current === 'dark' ? 'light' : 'dark');
+        });
+
+        // Initialize Theme preference
+        const savedTheme = localStorage.getItem('ankilite-theme') || 'dark';
+        setTheme(savedTheme);
+
+        async function init() {
+            try {
+                const res = await fetch('/decks.json');
+                decks = await res.json();
+                
+                deckSelect.innerHTML = '<option value="ALL">All Decks Combined</option>';
+                Object.keys(decks).forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name;
+                    opt.textContent = `${name} (${decks[name].length} cards)`;
+                    deckSelect.appendChild(opt);
+                });
+
+                loadSelectedDeck();
+            } catch (err) {
+                questionText.textContent = "Error loading flashcard decks.";
+            }
+        }
+
+        function loadSelectedDeck() {
+            const selected = deckSelect.value;
+            if (selected === 'ALL') {
+                currentCards = [];
+                Object.keys(decks).forEach(key => {
+                    currentCards.push(...decks[key].map(c => ({...c, deck: key})));
+                });
+            } else {
+                currentCards = decks[selected].map(c => ({...c, deck: selected}));
+            }
+
+            shuffleCards();
+            currentIndex = 0;
+            score = 0;
+            totalReviewed = 0;
+            updateScoreUI();
+            showCard();
+        }
+
+        function shuffleCards() {
+            for (let i = currentCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [currentCards[i], currentCards[j]] = [currentCards[j], currentCards[i]];
+            }
+        }
+
+        function showCard() {
+            if (!currentCards || currentCards.length === 0) return;
+            const card = currentCards[currentIndex];
+            deckBadge.textContent = card.deck || 'Flashcard';
+            cardProgress.textContent = `Card ${currentIndex + 1} / ${currentCards.length}`;
+            
+            questionText.innerHTML = card.q || "<i>(No Question Text)</i>";
+            answerText.innerHTML = card.a || "<i>(No Answer Text)</i>";
+            
+            answerSection.classList.remove('visible');
+            toggleAnswerBtn.style.display = 'inline-block';
+            evaluationBtns.style.display = 'none';
+        }
+
+        function toggleAnswer() {
+            if (answerSection.classList.contains('visible')) {
+                answerSection.classList.remove('visible');
+                toggleAnswerBtn.style.display = 'inline-block';
+                evaluationBtns.style.display = 'none';
+            } else {
+                answerSection.classList.add('visible');
+                toggleAnswerBtn.style.display = 'none';
+                evaluationBtns.style.display = 'flex';
+            }
+        }
+
+        function handleAnswer(isCorrect) {
+            totalReviewed++;
+            if (isCorrect) score++;
+            updateScoreUI();
+
+            currentIndex = (currentIndex + 1) % currentCards.length;
+            showCard();
+        }
+
+        function updateScoreUI() {
+            scoreText.textContent = `Score: ${score} / ${totalReviewed}`;
+        }
+
+        deckSelect.addEventListener('change', loadSelectedDeck);
+        shuffleBtn.addEventListener('click', () => {
+            shuffleCards();
+            currentIndex = 0;
+            showCard();
+        });
+        toggleAnswerBtn.addEventListener('click', toggleAnswer);
+        rightBtn.addEventListener('click', () => handleAnswer(true));
+        wrongBtn.addEventListener('click', () => handleAnswer(false));
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                toggleAnswer();
+            } else if (e.code === 'ArrowRight' && evaluationBtns.style.display !== 'none') {
+                e.preventDefault();
+                handleAnswer(true);
+            } else if (e.code === 'ArrowLeft' && evaluationBtns.style.display !== 'none') {
+                e.preventDefault();
+                handleAnswer(false);
+            }
+        });
+
+        init();
+    </script>
+</body>
+</html>
