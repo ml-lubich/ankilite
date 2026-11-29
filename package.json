@@ -1,19 +1,28 @@
 {
-  "name": "flashcards-app",
+  "name": "ankilite",
   "version": "1.0.0",
-  "description": "",
+  "description": "A local Anki deck viewer and flashcard CLI for system design and coding study.",
   "main": "server.js",
   "bin": {
     "ankilite": "./bin/ankilite.js"
   },
   "scripts": {
     "start": "node server.js",
-    "test": "jest"
+    "test": "jest --runInBand"
   },
-  "keywords": [],
+  "keywords": [
+    "anki",
+    "flashcards",
+    "study",
+    "system-design",
+    "coding-interviews"
+  ],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "type": "commonjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "dependencies": {
     "commander": "^15.0.0",
     "express": "^5.2.1"
