@@ -14,9 +14,9 @@ AnkiLite is a local flashcard app for studying system design, coding interviews,
 
 Requirements: Node.js 22.12 or newer and npm.
 
+Get the source from GitHub with the repository's **Code** menu. Run these commands from the extracted or cloned repository directory:
+
 ```sh
-git clone <repository-url>
-cd ankilite
 npm ci
 npm start
 ```
